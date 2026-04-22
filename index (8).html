@@ -1,0 +1,1946 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Wedding Budget Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Theme tokens ---------- */
+  :root {
+    --bg-0: #eef1e7;
+    --bg-1: #f6f8f2;
+    --ink-1: #1f2a24;
+    --ink-2: #3c4a41;
+    --ink-3: #6b7a70;
+    --ink-4: #9aa69e;
+    --line: #e3e6de;
+    --line-strong: #cdd2c6;
+    --card: #ffffff;
+    --accent: #8fa785;     /* sage */
+    --accent-ink: #3c4a36;
+    --accent-soft: #dce3d3;
+    --danger: #c07878;
+    --warn: #d1a35e;
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 22px;
+    --shadow: 0 1px 2px rgba(30,40,32,0.04), 0 6px 20px -12px rgba(30,40,32,0.10);
+    --serif: "Playfair Display", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans:  "Playfair Display", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  }
+  [data-theme="rose"] {
+    --accent:#c88c94; --accent-ink:#6a3f46; --accent-soft:#f1dcdf;
+    --bg-0:#f5ebec; --bg-1:#faf2f3;
+  }
+  [data-theme="lilac"] {
+    --accent:#a699cb; --accent-ink:#4a4172; --accent-soft:#e4dff1;
+    --bg-0:#efecf5; --bg-1:#f6f4fa;
+  }
+  [data-theme="gold"] {
+    --accent:#c1a06a; --accent-ink:#6a5330; --accent-soft:#ede1c7;
+    --bg-0:#f4ece0; --bg-1:#faf4e9;
+  }
+  [data-theme="sky"] {
+    --accent:#8bb2c7; --accent-ink:#355464; --accent-soft:#d8e6ee;
+    --bg-0:#e5eff4; --bg-1:#f1f6f9;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink-1);
+    background:
+      radial-gradient(1100px 550px at 85% -5%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 65%),
+      radial-gradient(900px 500px at -5% 105%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%),
+      var(--bg-0);
+    background-attachment: fixed;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    font-size: 13.5px;
+    line-height: 1.45;
+    transition: background-color .3s ease;
+  }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+
+  /* ---------- Header card ---------- */
+  .header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 22px 26px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: minmax(360px, 1.9fr) repeat(3, 1fr);
+    grid-auto-rows: auto;
+    gap: 16px 22px;
+    align-items: start;
+  }
+  .header .brand { grid-column: 1; grid-row: 1; min-width: 0; }
+  .header .f-p1    { grid-column: 2; grid-row: 1; }
+  .header .f-p2    { grid-column: 3; grid-row: 1; }
+  .header .f-date  { grid-column: 4; grid-row: 1; }
+  .header .f-cur   { grid-column: 1; grid-row: 2; }
+  .header .f-theme { grid-column: 2 / 4; grid-row: 2; }
+  .header .f-saved { grid-column: 4; grid-row: 2; }
+  .brand .kicker {
+    color: var(--ink-3);
+    font-size: 12px;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand h1 {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(22px, 2.4vw, 28px);
+    letter-spacing: -0.01em;
+    margin: 0 0 4px;
+    color: var(--ink-1);
+    white-space: nowrap;
+  }
+  .brand .sub {
+    color: var(--ink-3);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field > label { font-size: 11px; color: var(--ink-3); letter-spacing: 0.02em; }
+  .field input, .field select, .cell input, .cell select, .cell textarea {
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink-1);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus,
+  .cell input:focus, .cell select:focus, .cell textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .theme-dots { display: flex; gap: 10px; padding-top: 6px; }
+  .theme-dot {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    background: var(--c);
+    outline: 1px solid rgba(0,0,0,0.06);
+    transition: transform .15s, border-color .15s;
+  }
+  .theme-dot:hover { transform: scale(1.08); }
+  .theme-dot.active { border-color: var(--ink-1); outline-color: transparent; }
+
+  .saved-pill {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    color: var(--ink-2);
+    display: flex; align-items: center; gap: 8px;
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+  }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 18px 2px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 2px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    appearance: none; border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-2);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font: inherit; font-size: 11.5px; font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .tab:hover { border-color: var(--line-strong); color: var(--ink-1); }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: color-mix(in srgb, var(--accent) 70%, black);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .card h2 {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 22px;
+    margin: 0 0 2px;
+    letter-spacing: -0.01em;
+  }
+  .card .desc { color: var(--ink-3); font-size: 12.5px; margin-bottom: 14px; }
+
+  /* ---------- Stat grid ---------- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat .label { color: var(--ink-3); font-size: 11.5px; margin-bottom: 4px; }
+  .stat .value {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    color: var(--ink-1);
+  }
+  .stat .hint { color: var(--ink-3); font-size: 11px; margin-top: 3px; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    appearance: none; border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-1);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font: inherit; font-size: 12.5px; font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--line-strong); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: color-mix(in srgb, var(--accent) 60%, black);
+  }
+  .btn-primary:hover { filter: brightness(0.96); }
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+    border-color: color-mix(in srgb, var(--danger) 60%, black);
+  }
+  .btn-ghost { background: transparent; }
+  .btn-sm { padding: 5px 11px; font-size: 12px; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    background: var(--bg-1);
+  }
+  table.data {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 8px;
+    min-width: 900px;
+  }
+  table.data thead th {
+    text-align: left;
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px 2px;
+    letter-spacing: 0.02em;
+  }
+  table.data td { vertical-align: top; }
+  table.data .cell input, table.data .cell select, table.data .cell textarea {
+    font-size: 12.5px;
+    padding: 7px 10px;
+  }
+  table.data tr.overdue .cell input:not(:focus) { border-color: var(--danger); }
+
+  .row-actions { display: flex; gap: 6px; }
+
+  /* ---------- Two-column grid ---------- */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ---------- Guest summary inline ---------- */
+  .inline-stats {
+    display: flex; gap: 18px; flex-wrap: wrap;
+    color: var(--ink-3); font-size: 13px;
+    margin-top: 6px;
+  }
+
+  /* ---------- Seating ---------- */
+  .seating-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .table-card {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    min-height: 150px;
+  }
+  .table-card h3 {
+    font-family: var(--serif);
+    font-size: 16px;
+    margin: 0 0 2px;
+    font-weight: 700;
+  }
+  .table-card .count {
+    color: var(--ink-3); font-size: 11.5px; margin-bottom: 8px;
+  }
+  .seat-row {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    margin-bottom: 5px;
+  }
+  .seat-row .nm { flex: 1; font-size: 12.5px; }
+  .seat-row .ppl { color: var(--ink-3); font-size: 11px; }
+  .seat-row select { max-width: 110px; font-size: 11.5px; padding: 5px 7px; }
+  .empty-seat {
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink-4);
+    padding: 10px; text-align: center; font-size: 12px;
+    background: transparent;
+  }
+  .unassigned-list { display: flex; flex-direction: column; gap: 6px; }
+
+  /* ---------- Categories ---------- */
+  .color-cell { display: flex; align-items: center; gap: 10px; }
+  .color-cell .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    outline: 1px solid rgba(0,0,0,0.08);
+    flex: 0 0 auto;
+  }
+
+  /* ---------- How-to ---------- */
+  .howto-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 760px) { .howto-grid { grid-template-columns: 1fr; } }
+  .howto-card {
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    background: var(--bg-1);
+  }
+  .howto-card h3 {
+    font-family: var(--serif);
+    font-size: 16px;
+    margin: 0 0 5px;
+    font-weight: 700;
+  }
+  .howto-card p { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+
+  /* ---------- Music ---------- */
+  .music-add {
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) minmax(180px, 1.2fr) minmax(140px, 1fr) minmax(160px, 1fr) auto;
+    gap: 12px;
+    align-items: end;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  @media (max-width: 860px) {
+    .music-add { grid-template-columns: 1fr 1fr; }
+    .music-add > button { grid-column: 1 / -1; }
+  }
+
+  /* ---------- Wedding Party ---------- */
+  .kicker-label {
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    color: var(--accent-ink);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .party-add {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr)) auto;
+    gap: 12px;
+    align-items: end;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .party-add > button { grid-column: 4; }
+  @media (max-width: 860px) {
+    .party-add { grid-template-columns: 1fr 1fr; }
+    .party-add > button { grid-column: 1 / -1; }
+  }
+  .party-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .party-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative;
+  }
+  .party-card .role-pill {
+    align-self: flex-start;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pill-bg, #f0ecdf);
+    color: var(--pill-ink, #6a5330);
+  }
+  .party-card .delete-x {
+    position: absolute; top: 10px; right: 10px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-3);
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; line-height: 1;
+    transition: all .15s;
+  }
+  .party-card .delete-x:hover { color: var(--danger); border-color: var(--danger); }
+  .party-card .mini-field { display: flex; flex-direction: column; gap: 4px; }
+  .party-card .mini-field > label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+  .party-card .mini-field input {
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--ink-1);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    outline: none;
+    width: 100%;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .party-card .mini-field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .party-card .two {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .role-maidofhonour, .role-matronofhonour, .role-bridesmaid, .role-flowergirl, .role-motherofbride, .role-fatherofbride {
+    --pill-bg:#f7dce0; --pill-ink:#8a3e4a;
+  }
+  .role-bestman, .role-groomsman, .role-ringbearer, .role-motherofgroom, .role-fathergroom, .role-fatherofgroom {
+    --pill-bg:#efe1c5; --pill-ink:#6a5330;
+  }
+  .role-usher { --pill-bg:#e2e8dc; --pill-ink:#3c4a36; }
+  .role-officiant { --pill-bg:#e0dceb; --pill-ink:#4a4172; }
+  .role-other { --pill-bg:#e7e9e2; --pill-ink:#3c4a41; }
+
+  /* ---------- Misc ---------- */
+  .muted { color: var(--ink-3); font-size: 12.5px; }
+  .hide { display: none !important; }
+  .spacer { height: 6px; }
+  .footer {
+    text-align: center;
+    color: var(--ink-4);
+    font-size: 12px;
+    margin-top: 20px;
+  }
+
+  /* Scrollbar polish */
+  ::-webkit-scrollbar { height: 10px; width: 10px; }
+  ::-webkit-scrollbar-thumb { background: #d8dcd2; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #c4c9bc; }
+
+  /* Responsive header */
+  @media (max-width: 900px) {
+    .header { grid-template-columns: 1fr 1fr; }
+    .header .brand   { grid-column: 1 / -1; grid-row: auto; }
+    .header .f-p1, .header .f-p2, .header .f-date,
+    .header .f-cur, .header .f-theme, .header .f-saved { grid-column: auto; grid-row: auto; }
+    .header .f-theme { grid-column: 1 / -1; }
+    .brand h1, .brand .kicker, .brand .sub { white-space: normal; }
+  }
+  @media (max-width: 600px) {
+    .header { grid-template-columns: 1fr; padding: 18px; }
+    .header .f-p1, .header .f-p2, .header .f-date,
+    .header .f-cur, .header .f-theme, .header .f-saved { grid-column: 1; }
+    .wrap { padding: 16px 12px 60px; }
+    .card { padding: 16px 14px; }
+  }
+
+  /* Selection color */
+  ::selection { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HEADER ============ -->
+  <header class="header">
+    <div class="brand">
+      <div class="kicker">A calm, offline, single-file planner with local auto-save</div>
+      <h1>Wedding Budget Planner</h1>
+      <div class="sub" id="brandSub">Sienna &amp; Luca · 450 days to go</div>
+    </div>
+
+    <div class="field f-p1">
+      <label>Partner 1</label>
+      <input id="p1" type="text" placeholder="Name" />
+    </div>
+    <div class="field f-p2">
+      <label>Partner 2</label>
+      <input id="p2" type="text" placeholder="Name" />
+    </div>
+    <div class="field f-date">
+      <label>Wedding Date</label>
+      <input id="wdate" type="date" />
+    </div>
+
+    <div class="field f-cur">
+      <label>Currency</label>
+      <select id="currency">
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+        <option value="GBP">GBP</option>
+        <option value="CAD">CAD</option>
+        <option value="AUD">AUD</option>
+        <option value="JPY">JPY</option>
+        <option value="INR">INR</option>
+        <option value="SGD">SGD</option>
+        <option value="CHF">CHF</option>
+        <option value="MXN">MXN</option>
+        <option value="BRL">BRL</option>
+        <option value="ZAR">ZAR</option>
+      </select>
+    </div>
+
+    <div class="field f-theme">
+      <label>Theme</label>
+      <div class="theme-dots" id="themeDots">
+        <button class="theme-dot" data-theme="sage"  style="--c:#8fa785" title="Sage"></button>
+        <button class="theme-dot" data-theme="rose"  style="--c:#c88c94" title="Rose"></button>
+        <button class="theme-dot" data-theme="lilac" style="--c:#a699cb" title="Lilac"></button>
+        <button class="theme-dot" data-theme="gold"  style="--c:#c1a06a" title="Gold"></button>
+        <button class="theme-dot" data-theme="sky"   style="--c:#8bb2c7" title="Sky"></button>
+      </div>
+    </div>
+
+    <div class="field f-saved">
+      <label>Last Saved</label>
+      <div class="saved-pill"><span>💾</span><span id="lastSaved">—</span></div>
+    </div>
+  </header>
+
+  <!-- ============ TABS ============ -->
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="dashboard">🌿 Dashboard</button>
+    <button class="tab" data-tab="planner">🧾 Planner</button>
+    <button class="tab" data-tab="guests">💌 Guest List</button>
+    <button class="tab" data-tab="seating">🪑 Seating</button>
+    <button class="tab" data-tab="party">💐 Wedding Party</button>
+    <button class="tab" data-tab="gifts">🎁 Gift List</button>
+    <button class="tab" data-tab="todo">✅ To Do</button>
+    <button class="tab" data-tab="venues">🏛 Venue Compare</button>
+    <button class="tab" data-tab="schedule">🕰 Schedule</button>
+    <button class="tab" data-tab="music">🎵 Music</button>
+    <button class="tab" data-tab="categories">🏷 Categories</button>
+    <button class="tab" data-tab="howto">❓ How To</button>
+  </nav>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view" data-view="dashboard">
+    <div class="stat-grid" id="dashStats"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Overview</h2>
+        <div class="desc">A gentle snapshot of your plan</div>
+        <div class="stat-grid" id="overviewStats" style="grid-template-columns: repeat(3,minmax(0,1fr));"></div>
+        <div class="muted" id="overviewFooter" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Data Tools</h2>
+            <div class="desc">Export a backup, restore from JSON, or reset locally saved data</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn" id="btnExport">Export JSON</button>
+            <button class="btn" id="btnImport">Import JSON</button>
+            <input type="file" id="fileImport" accept="application/json,.json" class="hide" />
+          </div>
+        </div>
+        <button class="btn btn-danger" id="btnReset" style="margin-bottom:14px;">Reset Planner</button>
+        <div class="howto-card" style="margin:0;">
+          <p>This planner works fully offline. Everything is stored in your browser using <strong>localStorage</strong> with a backup key and debounced auto-save.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Guest Summary</h2>
+      <div class="desc">RSVP and invitation overview</div>
+      <div class="stat-grid" id="guestSummary" style="grid-template-columns: repeat(4,minmax(0,1fr));"></div>
+    </div>
+  </section>
+
+  <!-- ============ PLANNER ============ -->
+  <section class="view hide" data-view="planner">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Planner</h2>
+          <div class="desc">Budget line items, vendors, payment progress, and final spend</div>
+        </div>
+        <button class="btn btn-primary" id="addPlanner">+ Add Planner Row</button>
+      </div>
+      <div class="stat-grid" id="plannerStats"></div>
+      <div class="table-wrap">
+        <table class="data" id="plannerTable">
+          <thead>
+            <tr>
+              <th style="min-width:180px">Description</th>
+              <th style="min-width:140px">Type</th>
+              <th style="min-width:160px">Vendor Name</th>
+              <th style="min-width:180px">Contact</th>
+              <th style="min-width:180px">Website</th>
+              <th style="min-width:140px">Due Date</th>
+              <th style="min-width:140px">Paid Date</th>
+              <th style="min-width:120px">Budget</th>
+              <th style="min-width:120px">Actual</th>
+              <th style="min-width:120px">Paid</th>
+              <th style="min-width:90px">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GUEST LIST ============ -->
+  <section class="view hide" data-view="guests">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Guest List</h2>
+          <div class="desc">Track invitations, RSVP status, meal notes, and table assignment</div>
+        </div>
+        <button class="btn btn-primary" id="addGuest">+ Add Guest</button>
+      </div>
+      <div class="stat-grid" id="guestStats" style="grid-template-columns: repeat(4,minmax(0,1fr));"></div>
+      <div class="inline-stats" id="guestSidesInline"></div>
+      <div class="spacer"></div>
+      <div class="table-wrap">
+        <table class="data" id="guestTable">
+          <thead>
+            <tr>
+              <th style="min-width:160px">Guests</th>
+              <th style="min-width:110px">No of People</th>
+              <th style="min-width:120px">Guest of</th>
+              <th style="min-width:180px">Address</th>
+              <th style="min-width:140px">Invite Sent</th>
+              <th style="min-width:120px">RSVP</th>
+              <th style="min-width:140px">Dietary</th>
+              <th style="min-width:160px">Notes</th>
+              <th style="min-width:110px">Table</th>
+              <th style="min-width:90px">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SEATING ============ -->
+  <section class="view hide" data-view="seating">
+    <div class="card">
+      <h2>Seating</h2>
+      <div class="desc">A simple table view based on the Guest List assignments</div>
+      <div class="stat-grid" id="seatingStats" style="grid-template-columns: repeat(3,minmax(0,1fr));"></div>
+      <div class="row-actions" style="margin-top:10px;">
+        <button class="btn" id="seatMinus">− Remove table</button>
+        <button class="btn" id="seatPlus">+ Add table</button>
+        <span class="muted" id="seatTableCountLabel" style="align-self:center;"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Unassigned Guests</h2>
+      <div class="desc">Assign guests to a table and the seating cards update automatically</div>
+      <div class="unassigned-list" id="unassignedList"></div>
+    </div>
+
+    <div class="seating-grid" id="seatingGrid"></div>
+  </section>
+
+  <!-- ============ WEDDING PARTY ============ -->
+  <section class="view hide" data-view="party">
+    <div class="card">
+      <div class="kicker-label">Your People</div>
+      <h2>Wedding Party</h2>
+      <div class="desc">Track your wedding party members, their roles, attire details, measurements, and contact info.</div>
+      <div class="party-add">
+        <div class="field">
+          <label>Name</label>
+          <input id="partyName" type="text" placeholder="Full name" />
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <select id="partyRole"></select>
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input id="partyPhone" type="tel" placeholder="+1 555 000 0000" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input id="partyEmail" type="email" placeholder="name@email.com" />
+        </div>
+        <div class="field">
+          <label>Attire / Dress Code</label>
+          <input id="partyAttire" type="text" placeholder="e.g. Dusty rose, style #A42" />
+        </div>
+        <div class="field">
+          <label>Size / Measurements</label>
+          <input id="partySize" type="text" placeholder="e.g. Size 10, 34-26-36" />
+        </div>
+        <button class="btn btn-primary" id="addParty" style="align-self:end;height:34px;">+ Add Member</button>
+      </div>
+    </div>
+
+    <div class="party-grid" id="partyGrid"></div>
+  </section>
+
+  <!-- ============ GIFT LIST ============ -->
+  <section class="view hide" data-view="gifts">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Gift List</h2>
+          <div class="desc">Track gifts, sources, links, and expected spend</div>
+        </div>
+        <button class="btn btn-primary" id="addGift">+ Add Gift</button>
+      </div>
+      <div class="stat-grid" id="giftStats" style="grid-template-columns: repeat(2,minmax(0,1fr)); max-width:520px;"></div>
+      <div class="table-wrap">
+        <table class="data" id="giftTable">
+          <thead>
+            <tr>
+              <th style="min-width:180px">Gift</th>
+              <th style="min-width:140px">Shop</th>
+              <th style="min-width:200px">Link</th>
+              <th style="min-width:100px">Price</th>
+              <th style="min-width:160px">Guest</th>
+              <th style="min-width:180px">Comment</th>
+              <th style="min-width:90px">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TO DO ============ -->
+  <section class="view hide" data-view="todo">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>To Do List</h2>
+          <div class="desc">See what needs attention and what is already finished</div>
+        </div>
+        <div class="row-actions" style="gap:10px;align-items:center;">
+          <label class="muted">Filter by status:</label>
+          <select id="todoFilter" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;">
+            <option value="all">All</option>
+            <option>Not Started</option>
+            <option>In Progress</option>
+            <option>Done</option>
+          </select>
+          <button class="btn btn-primary" id="addTodo">+ Add Task</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="todoTable">
+          <thead>
+            <tr>
+              <th style="min-width:160px">Time Before Wedding</th>
+              <th style="min-width:200px">Item</th>
+              <th style="min-width:150px">To Do By</th>
+              <th style="min-width:140px">Status</th>
+              <th style="min-width:150px">Completed Date</th>
+              <th style="min-width:90px">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="muted" style="margin-top:10px;">Overdue tasks are highlighted until marked Done.</div>
+    </div>
+  </section>
+
+  <!-- ============ VENUES ============ -->
+  <section class="view hide" data-view="venues">
+    <div class="card">
+      <h2>Venue Comparison</h2>
+      <div class="desc">Compare up to six venues side by side</div>
+    </div>
+    <div class="card" style="padding:10px;">
+      <div class="table-wrap" style="background:#fff;border:0;">
+        <table class="data" id="venueTable">
+          <thead>
+            <tr>
+              <th style="min-width:140px">Attribute</th>
+              <th>Venue A</th>
+              <th>Venue B</th>
+              <th>Venue C</th>
+              <th>Venue D</th>
+              <th>Venue E</th>
+              <th>Venue F</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCHEDULE ============ -->
+  <section class="view hide" data-view="schedule">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Schedule</h2>
+          <div class="desc">Timeline for the day. Rows auto-sort by time.</div>
+        </div>
+        <button class="btn btn-primary" id="addSchedule">+ Add Schedule Row</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="scheduleTable">
+          <thead>
+            <tr>
+              <th style="min-width:120px">Time</th>
+              <th style="min-width:120px">Duration</th>
+              <th style="min-width:220px">Description</th>
+              <th style="min-width:160px">Location</th>
+              <th style="min-width:90px">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MUSIC ============ -->
+  <section class="view hide" data-view="music">
+    <div class="card">
+      <h2>Music Planner</h2>
+      <div class="desc">Plan the soundtrack to your day — from ceremony entrance to last dance. Share with your band or DJ.</div>
+      <div class="music-add">
+        <div class="field">
+          <label>Moment</label>
+          <select id="musicMoment"></select>
+        </div>
+        <div class="field">
+          <label>Song Title</label>
+          <input id="musicTitle" type="text" placeholder="e.g. Can't Help Falling in Love" />
+        </div>
+        <div class="field">
+          <label>Artist</label>
+          <input id="musicArtist" type="text" placeholder="e.g. Elvis Presley" />
+        </div>
+        <div class="field">
+          <label>Notes / Version</label>
+          <input id="musicNotes" type="text" placeholder="e.g. Acoustic cover" />
+        </div>
+        <button class="btn btn-primary" id="addMusic" style="align-self:end;height:34px;">+ Add Song</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:10px;">
+      <div class="table-wrap" style="background:#fff;border:0;">
+        <table class="data" id="musicTable">
+          <thead>
+            <tr>
+              <th style="min-width:170px">Moment</th>
+              <th style="min-width:200px">Song</th>
+              <th style="min-width:170px">Artist</th>
+              <th style="min-width:200px">Notes</th>
+              <th style="min-width:70px">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CATEGORIES ============ -->
+  <section class="view hide" data-view="categories">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Categories</h2>
+          <div class="desc">Manage the dropdown values used in the Planner tab</div>
+        </div>
+        <button class="btn btn-primary" id="addCategory">+ Add Category</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="categoryTable">
+          <thead>
+            <tr>
+              <th style="min-width:180px">Color</th>
+              <th style="min-width:220px">Name</th>
+              <th style="min-width:140px">Used In Planner</th>
+              <th style="min-width:90px">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW TO ============ -->
+  <section class="view hide" data-view="howto">
+    <div class="card">
+      <h2>How To</h2>
+      <div class="desc">A lightweight guide inspired by an instructions sheet</div>
+      <div class="howto-grid">
+        <div class="howto-card">
+          <h3>1. Set your basics</h3>
+          <p>Add partner names, choose a currency, pick a theme, and set the wedding date so the countdown works.</p>
+        </div>
+        <div class="howto-card">
+          <h3>2. Build your budget</h3>
+          <p>Use Planner for all line items. Budget, Paid So Far, and Actual automatically roll up to the dashboard totals.</p>
+        </div>
+        <div class="howto-card">
+          <h3>3. Manage guests and seating</h3>
+          <p>Enter each guest group, RSVP, and party size in Guest List. Seating automatically reflects the assigned table number.</p>
+        </div>
+        <div class="howto-card">
+          <h3>4. Protect your data</h3>
+          <p>The app auto-saves locally with a backup key. Use Export JSON regularly if you want an extra manual backup file.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">Made with care · Everything stays in your browser</div>
+</div>
+
+<script>
+/* ===========================================================
+   Wedding Budget Planner — single file, offline, local-save
+   =========================================================== */
+
+/* ---------- Utilities ---------- */
+const $  = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
+const uid = () => Math.random().toString(36).slice(2,10);
+const STORAGE_KEY = "weddingPlanner:v1";
+const BACKUP_KEY  = "weddingPlanner:v1:backup";
+
+const CURRENCY_LOCALE = {
+  USD:"en-US", EUR:"de-DE", GBP:"en-GB", CAD:"en-CA", AUD:"en-AU",
+  JPY:"ja-JP", INR:"en-IN", SGD:"en-SG", CHF:"de-CH", MXN:"es-MX",
+  BRL:"pt-BR", ZAR:"en-ZA"
+};
+const fmtMoney = (n, code="USD") => {
+  const v = Number(n) || 0;
+  try {
+    return new Intl.NumberFormat(CURRENCY_LOCALE[code] || "en-US", {
+      style:"currency", currency:code, maximumFractionDigits:2
+    }).format(v);
+  } catch { return `$${v.toFixed(2)}`; }
+};
+const fmtDate = (d) => {
+  if (!d) return "—";
+  const dt = new Date(d);
+  if (isNaN(dt)) return "—";
+  return dt.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" });
+};
+const fmtDateTime = (d) => {
+  const dt = new Date(d);
+  if (isNaN(dt)) return "—";
+  return dt.toLocaleString(undefined, { month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit" });
+};
+const daysBetween = (fromISO, toISO) => {
+  const a = new Date(fromISO), b = new Date(toISO);
+  if (isNaN(a) || isNaN(b)) return null;
+  const ms = b.setHours(0,0,0,0) - a.setHours(0,0,0,0);
+  return Math.round(ms / 86400000);
+};
+const clamp = (n,min,max) => Math.min(Math.max(n,min),max);
+
+/* ---------- Default data ---------- */
+const DEFAULT_CATEGORIES = [
+  { id: uid(), color:"#FF6699", name:"Attire" },
+  { id: uid(), color:"#F76B6A", name:"Beauty" },
+  { id: uid(), color:"#BFBFBF", name:"Church/Venue" },
+  { id: uid(), color:"#F37021", name:"Decoration" },
+  { id: uid(), color:"#FFEBAF", name:"Entertainment" },
+  { id: uid(), color:"#18C971", name:"Flowers" },
+  { id: uid(), color:"#8AAAFD", name:"Food & Drink" },
+  { id: uid(), color:"#E8B04B", name:"Honeymoon" },
+  { id: uid(), color:"#A58CD6", name:"Invitations" },
+  { id: uid(), color:"#D38AB8", name:"Jewelry" },
+  { id: uid(), color:"#7FC4A4", name:"Photography" },
+  { id: uid(), color:"#6FB2D2", name:"Venue" },
+  { id: uid(), color:"#C79A6A", name:"Transport" },
+  { id: uid(), color:"#9DB87E", name:"Other" },
+];
+
+const VENUE_ATTRIBUTES = [
+  "Venue","Location","Link","Capacity","Availability","Contact",
+  "Rental Fee","Catering","Bar","Parking","Notes","Score (1–10)"
+];
+
+const MUSIC_MOMENTS = [
+  "Ceremony Prelude",
+  "Bridal Party Entrance",
+  "Ceremony Processional",
+  "Ceremony Interlude",
+  "Ceremony Recessional",
+  "Cocktail Hour",
+  "Reception Entrance",
+  "First Dance",
+  "Parent Dance",
+  "Dinner",
+  "Cake Cutting",
+  "Bouquet Toss",
+  "Garter Toss",
+  "Anniversary Dance",
+  "Open Dance Floor",
+  "Last Dance",
+  "Send-Off",
+];
+
+const PARTY_ROLES = [
+  "Maid of Honour",
+  "Matron of Honour",
+  "Bridesmaid",
+  "Best Man",
+  "Groomsman",
+  "Usher",
+  "Flower Girl",
+  "Ring Bearer",
+  "Officiant",
+  "Mother of Bride",
+  "Father of Bride",
+  "Mother of Groom",
+  "Father of Groom",
+  "Other",
+];
+
+const defaultState = () => ({
+  meta: {
+    partner1: "",
+    partner2: "",
+    weddingDate: "",
+    currency: "USD",
+    theme: "sage",
+    lastSaved: null,
+    loadedFrom: "main",
+  },
+  planner: [],
+  guests: [],
+  gifts: [],
+  todos: [],
+  schedule: [],
+  music: [],
+  party: [],
+  venues: {},    // { "Venue A": { "Venue": "...", ... } }
+  categories: DEFAULT_CATEGORIES.slice(),
+  seating: { tableCount: 24 }, // 24 default tables
+});
+
+/* ---------- State ---------- */
+let state = loadState();
+
+/* ---------- Persistence ---------- */
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return mergeState(defaultState(), parsed);
+    }
+    const backup = localStorage.getItem(BACKUP_KEY);
+    if (backup) {
+      const parsed = JSON.parse(backup);
+      return { ...mergeState(defaultState(), parsed), meta: { ...mergeState(defaultState(), parsed).meta, loadedFrom:"backup" } };
+    }
+  } catch (e) { console.warn("Load failed", e); }
+  return defaultState();
+}
+function mergeState(base, over) {
+  const out = { ...base, ...over };
+  out.meta = { ...base.meta, ...(over.meta||{}) };
+  out.seating = { ...base.seating, ...(over.seating||{}) };
+  if (!Array.isArray(out.categories) || !out.categories.length) out.categories = DEFAULT_CATEGORIES.slice();
+  for (const k of ["planner","guests","gifts","todos","schedule","music","party"]) {
+    if (!Array.isArray(out[k])) out[k] = [];
+  }
+  if (!out.venues || typeof out.venues !== "object") out.venues = {};
+  return out;
+}
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    state.meta.lastSaved = new Date().toISOString();
+    try {
+      const str = JSON.stringify(state);
+      // Rotate backup before writing main
+      const prev = localStorage.getItem(STORAGE_KEY);
+      if (prev) localStorage.setItem(BACKUP_KEY, prev);
+      localStorage.setItem(STORAGE_KEY, str);
+    } catch(e){ console.warn("Save failed", e); }
+    $("#lastSaved").textContent = fmtDateTime(state.meta.lastSaved);
+    render(); // re-render to reflect roll-ups
+  }, 400);
+}
+
+/* ---------- Element helpers ---------- */
+function el(tag, attrs={}, children=[]) {
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k === "style") n.style.cssText = v;
+    else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v === false || v == null) continue;
+    else n.setAttribute(k, v);
+  }
+  for (const c of [].concat(children)) {
+    if (c == null) continue;
+    n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+function inputCell(opts) {
+  const { type="text", value="", onInput, placeholder="", options=null, rows=null } = opts;
+  let node;
+  if (options) {
+    node = el("select");
+    for (const o of options) {
+      const opt = el("option", { value: o.value }, o.label);
+      if (o.value === value) opt.selected = true;
+      node.appendChild(opt);
+    }
+  } else if (rows) {
+    node = el("textarea", { rows, placeholder });
+    node.value = value ?? "";
+  } else {
+    node = el("input", { type, placeholder });
+    node.value = value ?? "";
+  }
+  node.addEventListener("input", e => onInput(e.target.value));
+  node.addEventListener("change", e => onInput(e.target.value));
+  const td = el("td", { class:"cell" }, [node]);
+  return td;
+}
+
+/* ---------- Header binding ---------- */
+function bindHeader() {
+  $("#p1").value = state.meta.partner1 || "";
+  $("#p2").value = state.meta.partner2 || "";
+  $("#wdate").value = state.meta.weddingDate || "";
+  $("#currency").value = state.meta.currency || "USD";
+  document.documentElement.setAttribute("data-theme", state.meta.theme || "sage");
+  $$("#themeDots .theme-dot").forEach(b => b.classList.toggle("active", b.dataset.theme === (state.meta.theme||"sage")));
+  $("#lastSaved").textContent = state.meta.lastSaved ? fmtDateTime(state.meta.lastSaved) : "—";
+  updateBrandSub();
+}
+function updateBrandSub() {
+  const { partner1, partner2, weddingDate } = state.meta;
+  const names = [partner1, partner2].filter(Boolean).join(" & ");
+  const countdown = weddingDate ? daysBetween(new Date().toISOString(), weddingDate) : null;
+  const bits = [];
+  if (names) bits.push(names);
+  if (countdown != null) {
+    if (countdown > 0) bits.push(`${countdown} days to go`);
+    else if (countdown === 0) bits.push(`Today is the day!`);
+    else bits.push(`${Math.abs(countdown)} days ago`);
+  }
+  $("#brandSub").textContent = bits.length ? bits.join(" · ") : "Enter names and date above";
+}
+
+$("#p1").addEventListener("input", e => { state.meta.partner1 = e.target.value; updateBrandSub(); scheduleSave(); });
+$("#p2").addEventListener("input", e => { state.meta.partner2 = e.target.value; updateBrandSub(); scheduleSave(); });
+$("#wdate").addEventListener("change", e => { state.meta.weddingDate = e.target.value; updateBrandSub(); scheduleSave(); });
+$("#currency").addEventListener("change", e => { state.meta.currency = e.target.value; scheduleSave(); });
+
+$$("#themeDots .theme-dot").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.meta.theme = btn.dataset.theme;
+    document.documentElement.setAttribute("data-theme", state.meta.theme);
+    $$("#themeDots .theme-dot").forEach(b => b.classList.toggle("active", b === btn));
+    scheduleSave();
+  });
+});
+
+/* ---------- Tabs ---------- */
+$$("#tabs .tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    $$("#tabs .tab").forEach(t => t.classList.toggle("active", t === tab));
+    const key = tab.dataset.tab;
+    $$(".view").forEach(v => v.classList.toggle("hide", v.dataset.view !== key));
+    window.scrollTo({ top: 0, behavior:"smooth" });
+  });
+});
+
+/* ==================================================
+   DASHBOARD
+   ================================================== */
+function renderDashboard() {
+  const cur = state.meta.currency || "USD";
+  // Budget roll-ups
+  const totalBudget = state.planner.reduce((a,r)=>a + (Number(r.budget)||0), 0);
+  const totalSpend  = state.planner.reduce((a,r)=>a + (Number(r.actual)|| Number(r.budget) ||0), 0);
+  const totalPaid   = state.planner.reduce((a,r)=>a + (Number(r.paid)||0), 0);
+  const leftOfBudget = totalBudget - totalSpend;
+  const pctSpent = totalBudget > 0 ? (totalSpend / totalBudget) * 100 : 0;
+
+  $("#dashStats").innerHTML = "";
+  $("#dashStats").append(
+    stat("Total Budget", fmtMoney(totalBudget, cur)),
+    stat("Total Spend",  fmtMoney(totalSpend,  cur)),
+    stat("Paid So Far",  fmtMoney(totalPaid,   cur)),
+    stat("Left of Budget", fmtMoney(leftOfBudget, cur)),
+    stat("% of Budget Spent", (totalBudget>0 ? pctSpent.toFixed(1) : "0.0") + "%"),
+  );
+
+  // Overview block
+  const invitedPeople = state.guests.reduce((a,g)=>a + (Number(g.count)||0), 0);
+  const rsvpYes = state.guests.filter(g => (g.rsvp||"").toLowerCase() === "yes").reduce((a,g)=>a + (Number(g.count)||0), 0);
+  const wd = state.meta.weddingDate;
+  const cd = wd ? daysBetween(new Date().toISOString(), wd) : null;
+  const countdownLabel = cd == null ? "—" : cd > 0 ? `${cd} days to go` : cd === 0 ? "Today!" : `${Math.abs(cd)} days ago`;
+
+  $("#overviewStats").innerHTML = "";
+  $("#overviewStats").append(
+    stat("Wedding Countdown", countdownLabel, wd ? fmtDate(wd) : "Set a wedding date"),
+    stat("Invited People", String(invitedPeople)),
+    stat("RSVP Yes", String(rsvpYes), "People confirmed"),
+  );
+  $("#overviewFooter").textContent =
+    `Loaded from: ${state.meta.loadedFrom || "main"}   Last saved: ${state.meta.lastSaved ? fmtDateTime(state.meta.lastSaved) : "—"}`;
+
+  // Guest summary
+  const bySide = sideBreakdown();
+  const rsvpPending = state.guests.filter(g => !g.rsvp || g.rsvp === "Pending").length;
+  $("#guestSummary").innerHTML = "";
+  $("#guestSummary").append(
+    stat("Bride Side", String(bySide.Bride.people), `${bySide.Bride.entries} guest entries`),
+    stat("Groom Side", String(bySide.Groom.people), `${bySide.Groom.entries} guest entries`),
+    stat("Both",       String(bySide.Both.people),  `${bySide.Both.entries} guest entries`),
+    stat("RSVP Pending", String(rsvpPending)),
+  );
+}
+function stat(label, value, hint) {
+  return el("div", { class:"stat" }, [
+    el("div", { class:"label" }, label),
+    el("div", { class:"value" }, value),
+    hint ? el("div", { class:"hint" }, hint) : null
+  ]);
+}
+function sideBreakdown() {
+  const base = { Bride:{entries:0, people:0}, Groom:{entries:0, people:0}, Both:{entries:0, people:0} };
+  for (const g of state.guests) {
+    const s = base[g.side] || base.Both;
+    s.entries += 1;
+    s.people  += Number(g.count) || 0;
+  }
+  return base;
+}
+
+/* ==================================================
+   PLANNER
+   ================================================== */
+function renderPlanner() {
+  const cur = state.meta.currency || "USD";
+  const totalBudget = state.planner.reduce((a,r)=>a + (Number(r.budget)||0), 0);
+  const totalSpend  = state.planner.reduce((a,r)=>a + (Number(r.actual)|| Number(r.budget) ||0), 0);
+  const totalPaid   = state.planner.reduce((a,r)=>a + (Number(r.paid)||0), 0);
+  const leftOfBudget = totalBudget - totalSpend;
+  const pctSpent = totalBudget > 0 ? (totalSpend / totalBudget) * 100 : 0;
+
+  $("#plannerStats").innerHTML = "";
+  $("#plannerStats").append(
+    stat("Total Budget", fmtMoney(totalBudget, cur)),
+    stat("Total Spend",  fmtMoney(totalSpend,  cur)),
+    stat("Paid So Far",  fmtMoney(totalPaid,   cur)),
+    stat("Left of Budget", fmtMoney(leftOfBudget, cur)),
+    stat("% Spent",      (totalBudget>0 ? pctSpent.toFixed(1) : "0.0") + "%"),
+  );
+
+  const tbody = $("#plannerTable tbody");
+  tbody.innerHTML = "";
+  const typeOpts = [{value:"", label:"—"}, ...state.categories.map(c => ({value:c.name, label:c.name}))];
+  for (const row of state.planner) {
+    const tr = el("tr");
+    tr.append(
+      inputCell({ value: row.desc||"",   onInput:v=>{row.desc=v; scheduleSave();}, placeholder:"Description" }),
+      inputCell({ value: row.type||"",   options:typeOpts, onInput:v=>{row.type=v; scheduleSave();} }),
+      inputCell({ value: row.vendor||"", onInput:v=>{row.vendor=v; scheduleSave();}, placeholder:"Vendor" }),
+      inputCell({ value: row.contact||"",onInput:v=>{row.contact=v; scheduleSave();}, placeholder:"Email or phone" }),
+      inputCell({ value: row.web||"",    onInput:v=>{row.web=v; scheduleSave();}, placeholder:"https://…" }),
+      inputCell({ type:"date", value: row.due||"",  onInput:v=>{row.due=v; scheduleSave();} }),
+      inputCell({ type:"date", value: row.paidDate||"", onInput:v=>{row.paidDate=v; scheduleSave();} }),
+      inputCell({ type:"number", value: row.budget ?? "", onInput:v=>{row.budget=v; scheduleSave();}, placeholder:"0" }),
+      inputCell({ type:"number", value: row.actual ?? "", onInput:v=>{row.actual=v; scheduleSave();}, placeholder:"0" }),
+      inputCell({ type:"number", value: row.paid   ?? "", onInput:v=>{row.paid=v; scheduleSave();},   placeholder:"0" }),
+      el("td", {}, [
+        el("div", { class:"row-actions" }, [
+          el("button", { class:"btn btn-sm", onClick:()=>{ state.planner = state.planner.filter(r=>r!==row); scheduleSave(); }}, "Delete")
+        ])
+      ])
+    );
+    tbody.appendChild(tr);
+  }
+  if (!state.planner.length) {
+    tbody.appendChild(el("tr", {}, [
+      el("td", { colspan:"11", style:"padding:16px;color:var(--ink-3);" }, "No line items yet. Click “+ Add Planner Row” to begin.")
+    ]));
+  }
+}
+
+$("#addPlanner").addEventListener("click", () => {
+  state.planner.push({ id: uid(), desc:"", type:"", vendor:"", contact:"", web:"", due:"", paidDate:"", budget:"", actual:"", paid:"" });
+  scheduleSave();
+});
+
+/* ==================================================
+   GUEST LIST
+   ================================================== */
+function renderGuests() {
+  const total = state.guests.reduce((a,g)=>a + (Number(g.count)||0), 0);
+  const yes  = state.guests.filter(g=> (g.rsvp||"")==="Yes").reduce((a,g)=>a + (Number(g.count)||0), 0);
+  const no   = state.guests.filter(g=> (g.rsvp||"")==="No").reduce((a,g)=>a + (Number(g.count)||0), 0);
+  const pend = state.guests.filter(g=> !g.rsvp || g.rsvp === "Pending").reduce((a,g)=>a + (Number(g.count)||0), 0);
+
+  $("#guestStats").innerHTML = "";
+  $("#guestStats").append(
+    stat("Total Invited People", String(total)),
+    stat("RSVP Yes", String(yes)),
+    stat("RSVP No",  String(no)),
+    stat("RSVP Pending", String(pend)),
+  );
+  const sides = sideBreakdown();
+  $("#guestSidesInline").innerHTML = "";
+  $("#guestSidesInline").append(
+    el("div", {}, `Bride: ${sides.Bride.entries} entries / ${sides.Bride.people} people`),
+    el("div", {}, `Groom: ${sides.Groom.entries} entries / ${sides.Groom.people} people`),
+    el("div", {}, `Both: ${sides.Both.entries} entries / ${sides.Both.people} people`),
+  );
+
+  const tbody = $("#guestTable tbody");
+  tbody.innerHTML = "";
+  const tableCount = state.seating.tableCount || 24;
+  const tableOpts = [{value:"", label:"Unassigned"}, ...Array.from({length:tableCount}, (_,i)=>({value:String(i+1), label:`Table ${i+1}`}))];
+
+  for (const g of state.guests) {
+    const tr = el("tr");
+    tr.append(
+      inputCell({ value:g.name||"", onInput:v=>{g.name=v; scheduleSave();}, placeholder:"Guest or family" }),
+      inputCell({ type:"number", value:g.count ?? "", onInput:v=>{g.count=v; scheduleSave();}, placeholder:"1" }),
+      inputCell({ value:g.side||"Both", options:[{value:"Bride",label:"Bride"},{value:"Groom",label:"Groom"},{value:"Both",label:"Both"}], onInput:v=>{g.side=v; scheduleSave();} }),
+      inputCell({ value:g.address||"", onInput:v=>{g.address=v; scheduleSave();}, placeholder:"Address" }),
+      inputCell({ type:"date", value:g.sent||"", onInput:v=>{g.sent=v; scheduleSave();} }),
+      inputCell({ value:g.rsvp||"Pending", options:[{value:"Pending",label:"Pending"},{value:"Yes",label:"Yes"},{value:"No",label:"No"}], onInput:v=>{g.rsvp=v; scheduleSave();} }),
+      inputCell({ value:g.dietary||"", onInput:v=>{g.dietary=v; scheduleSave();}, placeholder:"Vegetarian / allergies" }),
+      inputCell({ value:g.notes||"", onInput:v=>{g.notes=v; scheduleSave();}, placeholder:"Notes" }),
+      inputCell({ value:g.table||"", options:tableOpts, onInput:v=>{g.table=v; scheduleSave();} }),
+      el("td", {}, [
+        el("div", { class:"row-actions" }, [
+          el("button", { class:"btn btn-sm", onClick:()=>{ state.guests = state.guests.filter(x=>x!==g); scheduleSave(); }}, "Delete")
+        ])
+      ])
+    );
+    tbody.appendChild(tr);
+  }
+  if (!state.guests.length) {
+    tbody.appendChild(el("tr", {}, [
+      el("td", { colspan:"10", style:"padding:16px;color:var(--ink-3);" }, "No guests yet. Click “+ Add Guest” to start your list.")
+    ]));
+  }
+}
+$("#addGuest").addEventListener("click", () => {
+  state.guests.push({ id: uid(), name:"", count:1, side:"Both", address:"", sent:"", rsvp:"Pending", dietary:"", notes:"", table:"" });
+  scheduleSave();
+});
+
+/* ==================================================
+   SEATING
+   ================================================== */
+function renderSeating() {
+  const tc = state.seating.tableCount || 24;
+  $("#seatTableCountLabel").textContent = `${tc} tables total`;
+
+  const seated = state.guests.filter(g => g.table).reduce((a,g)=>a + (Number(g.count)||0), 0);
+  const unassigned = state.guests.filter(g => !g.table);
+  $("#seatingStats").innerHTML = "";
+  $("#seatingStats").append(
+    stat("Total Seated People", String(seated)),
+    stat("Unassigned Guest Entries", String(unassigned.length)),
+    stat("Tables", String(tc)),
+  );
+
+  // Unassigned list
+  const ul = $("#unassignedList");
+  ul.innerHTML = "";
+  if (!unassigned.length) {
+    ul.appendChild(el("div", { class:"empty-seat" }, "Everyone has been assigned to a table. ✨"));
+  }
+  const tableOpts = [{value:"", label:"Unassigned"}, ...Array.from({length:tc}, (_,i)=>({value:String(i+1), label:`Table ${i+1}`}))];
+  for (const g of unassigned) {
+    const sel = el("select");
+    for (const o of tableOpts) {
+      const opt = el("option", { value: o.value }, o.label);
+      if ((g.table||"") === o.value) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener("change", e => { g.table = e.target.value; scheduleSave(); });
+    ul.appendChild(el("div", { class:"seat-row" }, [
+      el("div", { class:"nm" }, [
+        el("div", {}, g.name || "(unnamed guest)"),
+        el("div", { class:"ppl" }, `${Number(g.count)||0} people`)
+      ]),
+      sel
+    ]));
+  }
+
+  // Table grid
+  const grid = $("#seatingGrid");
+  grid.innerHTML = "";
+  for (let i=1; i<=tc; i++) {
+    const here = state.guests.filter(g => String(g.table) === String(i));
+    const people = here.reduce((a,g)=>a + (Number(g.count)||0), 0);
+    const card = el("div", { class:"table-card" }, [
+      el("h3", {}, `Table ${i}`),
+      el("div", { class:"count" }, `${people} people seated`)
+    ]);
+    if (!here.length) {
+      card.appendChild(el("div", { class:"empty-seat" }, "No one assigned yet."));
+    } else {
+      for (const g of here) {
+        const sel = el("select");
+        for (const o of tableOpts) {
+          const opt = el("option", { value: o.value }, o.label);
+          if ((g.table||"") === o.value) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        sel.addEventListener("change", e => { g.table = e.target.value; scheduleSave(); });
+        card.appendChild(el("div", { class:"seat-row" }, [
+          el("div", { class:"nm" }, [
+            el("div", {}, g.name || "(unnamed guest)"),
+            el("div", { class:"ppl" }, `${Number(g.count)||0} people`)
+          ]),
+          sel
+        ]));
+      }
+    }
+    grid.appendChild(card);
+  }
+}
+$("#seatPlus").addEventListener("click", () => { state.seating.tableCount = (state.seating.tableCount||24) + 1; scheduleSave(); });
+$("#seatMinus").addEventListener("click", () => {
+  const next = Math.max(1, (state.seating.tableCount||24) - 1);
+  // Clear assignments beyond new limit
+  state.guests.forEach(g => { if (Number(g.table) > next) g.table = ""; });
+  state.seating.tableCount = next;
+  scheduleSave();
+});
+
+/* ==================================================
+   GIFT LIST
+   ================================================== */
+function renderGifts() {
+  const cur = state.meta.currency || "USD";
+  const value = state.gifts.reduce((a,g)=>a + (Number(g.price)||0), 0);
+  $("#giftStats").innerHTML = "";
+  $("#giftStats").append(
+    stat("Gift List Value", fmtMoney(value, cur)),
+    stat("Gift Items", String(state.gifts.length)),
+  );
+
+  const tbody = $("#giftTable tbody");
+  tbody.innerHTML = "";
+  for (const g of state.gifts) {
+    const tr = el("tr");
+    tr.append(
+      inputCell({ value:g.gift||"",   onInput:v=>{g.gift=v; scheduleSave();}, placeholder:"Gift" }),
+      inputCell({ value:g.shop||"",   onInput:v=>{g.shop=v; scheduleSave();}, placeholder:"Shop" }),
+      inputCell({ value:g.link||"",   onInput:v=>{g.link=v; scheduleSave();}, placeholder:"https://…" }),
+      inputCell({ type:"number", value:g.price ?? "", onInput:v=>{g.price=v; scheduleSave();}, placeholder:"0" }),
+      inputCell({ value:g.guest||"",  onInput:v=>{g.guest=v; scheduleSave();}, placeholder:"From whom" }),
+      inputCell({ value:g.comment||"",onInput:v=>{g.comment=v; scheduleSave();}, placeholder:"Comment" }),
+      el("td", {}, [
+        el("div", { class:"row-actions" }, [
+          el("button", { class:"btn btn-sm", onClick:()=>{ state.gifts = state.gifts.filter(x=>x!==g); scheduleSave(); }}, "Delete")
+        ])
+      ])
+    );
+    tbody.appendChild(tr);
+  }
+  if (!state.gifts.length) {
+    tbody.appendChild(el("tr", {}, [
+      el("td", { colspan:"7", style:"padding:16px;color:var(--ink-3);" }, "No gifts yet. Click “+ Add Gift” to start.")
+    ]));
+  }
+}
+$("#addGift").addEventListener("click", () => {
+  state.gifts.push({ id: uid(), gift:"", shop:"", link:"", price:"", guest:"", comment:"" });
+  scheduleSave();
+});
+
+/* ==================================================
+   TO DO
+   ================================================== */
+function renderTodos() {
+  const tbody = $("#todoTable tbody");
+  tbody.innerHTML = "";
+  const filter = $("#todoFilter").value || "all";
+  const todayISO = new Date().toISOString().slice(0,10);
+
+  let list = state.todos.slice();
+  if (filter !== "all") list = list.filter(t => (t.status || "Not Started") === filter);
+
+  for (const t of list) {
+    const overdue = t.due && t.due < todayISO && (t.status||"") !== "Done";
+    const tr = el("tr", { class: overdue ? "overdue" : "" });
+    tr.append(
+      inputCell({ value:t.when||"", onInput:v=>{t.when=v; scheduleSave();}, placeholder:"e.g. 6 months" }),
+      inputCell({ value:t.item||"", onInput:v=>{t.item=v; scheduleSave();}, placeholder:"Task" }),
+      inputCell({ type:"date", value:t.due||"", onInput:v=>{t.due=v; scheduleSave();} }),
+      inputCell({ value:t.status||"Not Started", options:[
+        {value:"Not Started",label:"Not Started"},
+        {value:"In Progress",label:"In Progress"},
+        {value:"Done",label:"Done"},
+      ], onInput:v=>{ t.status=v; if (v==="Done" && !t.completed) t.completed = new Date().toISOString().slice(0,10); scheduleSave(); }}),
+      inputCell({ type:"date", value:t.completed||"", onInput:v=>{t.completed=v; scheduleSave();} }),
+      el("td", {}, [
+        el("div", { class:"row-actions" }, [
+          el("button", { class:"btn btn-sm", onClick:()=>{ state.todos = state.todos.filter(x=>x!==t); scheduleSave(); }}, "Delete")
+        ])
+      ])
+    );
+    tbody.appendChild(tr);
+  }
+  if (!list.length) {
+    tbody.appendChild(el("tr", {}, [
+      el("td", { colspan:"6", style:"padding:16px;color:var(--ink-3);" }, "No tasks match this filter.")
+    ]));
+  }
+}
+$("#addTodo").addEventListener("click", () => {
+  state.todos.push({ id: uid(), when:"", item:"", due:"", status:"Not Started", completed:"" });
+  scheduleSave();
+});
+$("#todoFilter").addEventListener("change", renderTodos);
+
+/* ==================================================
+   VENUES
+   ================================================== */
+function renderVenues() {
+  const tbody = $("#venueTable tbody");
+  tbody.innerHTML = "";
+  const cols = ["Venue A","Venue B","Venue C","Venue D","Venue E","Venue F"];
+  for (const attr of VENUE_ATTRIBUTES) {
+    const tr = el("tr");
+    tr.appendChild(el("td", { class:"cell", style:"font-weight:600;padding:8px 12px;" }, attr));
+    for (const col of cols) {
+      state.venues[col] = state.venues[col] || {};
+      const val = state.venues[col][attr] || "";
+      const isNum = attr === "Score (1–10)" || attr === "Capacity";
+      tr.appendChild(inputCell({
+        type: isNum ? "number" : "text",
+        value: val,
+        onInput: v => {
+          state.venues[col][attr] = v;
+          scheduleSave();
+        }
+      }));
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+/* ==================================================
+   SCHEDULE
+   ================================================== */
+function renderSchedule() {
+  const tbody = $("#scheduleTable tbody");
+  tbody.innerHTML = "";
+  const sorted = state.schedule.slice().sort((a,b) => (a.time||"").localeCompare(b.time||""));
+  for (const s of sorted) {
+    const tr = el("tr");
+    tr.append(
+      inputCell({ type:"time", value:s.time||"", onInput:v=>{s.time=v; scheduleSave();} }),
+      inputCell({ value:s.dur||"", onInput:v=>{s.dur=v; scheduleSave();}, placeholder:"30 min" }),
+      inputCell({ value:s.desc||"",onInput:v=>{s.desc=v; scheduleSave();}, placeholder:"Description" }),
+      inputCell({ value:s.loc||"", onInput:v=>{s.loc=v; scheduleSave();}, placeholder:"Location" }),
+      el("td", {}, [
+        el("div", { class:"row-actions" }, [
+          el("button", { class:"btn btn-sm", onClick:()=>{ state.schedule = state.schedule.filter(x=>x!==s); scheduleSave(); }}, "Delete")
+        ])
+      ])
+    );
+    tbody.appendChild(tr);
+  }
+  if (!state.schedule.length) {
+    tbody.appendChild(el("tr", {}, [
+      el("td", { colspan:"5", style:"padding:16px;color:var(--ink-3);" }, "No schedule rows yet.")
+    ]));
+  }
+}
+$("#addSchedule").addEventListener("click", () => {
+  state.schedule.push({ id: uid(), time:"", dur:"", desc:"", loc:"" });
+  scheduleSave();
+});
+
+/* ==================================================
+   WEDDING PARTY
+   ================================================== */
+function roleSlug(role) {
+  return "role-" + (role || "other").toLowerCase().replace(/[^a-z]/g, "");
+}
+function populateRoleSelect(sel, current="") {
+  sel.innerHTML = "";
+  for (const r of PARTY_ROLES) {
+    const o = el("option", { value: r }, r);
+    if (r === current) o.selected = true;
+    sel.appendChild(o);
+  }
+}
+function renderParty() {
+  const addSel = $("#partyRole");
+  if (addSel && !addSel.options.length) populateRoleSelect(addSel, PARTY_ROLES[0]);
+
+  const grid = $("#partyGrid");
+  grid.innerHTML = "";
+
+  if (!state.party.length) {
+    grid.appendChild(el("div", { class:"empty-seat", style:"grid-column:1/-1;padding:22px;" },
+      "No members yet. Add your first person above."
+    ));
+    return;
+  }
+
+  // Sort by canonical role order
+  const order = new Map(PARTY_ROLES.map((r,i)=>[r,i]));
+  const list = state.party.slice().sort((a,b) =>
+    (order.get(a.role) ?? 999) - (order.get(b.role) ?? 999)
+  );
+
+  for (const m of list) {
+    const card = el("div", { class:"party-card " + roleSlug(m.role) });
+
+    // Role pill (editable via dropdown — click to switch)
+    const roleSelect = el("select", { style:"display:none;" });
+    for (const r of PARTY_ROLES) {
+      const o = el("option", { value:r }, r);
+      if (r === m.role) o.selected = true;
+      roleSelect.appendChild(o);
+    }
+    roleSelect.addEventListener("change", e => {
+      m.role = e.target.value;
+      scheduleSave();
+    });
+    const rolePill = el("div", { class:"role-pill", title:"Click to change role" }, (m.role||"Other").toUpperCase());
+    rolePill.style.cursor = "pointer";
+    rolePill.addEventListener("click", () => {
+      rolePill.style.display = "none";
+      roleSelect.style.display = "";
+      roleSelect.focus();
+    });
+    roleSelect.addEventListener("blur", () => {
+      rolePill.textContent = (m.role||"Other").toUpperCase();
+      // refresh pill color by replacing class
+      card.className = "party-card " + roleSlug(m.role);
+      rolePill.style.display = "";
+      roleSelect.style.display = "none";
+    });
+    card.append(rolePill, roleSelect);
+
+    // Delete
+    const del = el("button", { class:"delete-x", title:"Remove", onClick:()=>{
+      state.party = state.party.filter(x=>x!==m);
+      scheduleSave();
+    }}, "×");
+    card.appendChild(del);
+
+    // Fields
+    const miniField = (label, key, type="text", placeholder="") => {
+      const input = el("input", { type, placeholder });
+      input.value = m[key] || "";
+      input.addEventListener("input", e => { m[key] = e.target.value; scheduleSave(); });
+      return el("div", { class:"mini-field" }, [ el("label", {}, label), input ]);
+    };
+
+    card.appendChild(miniField("Name", "name", "text", "Full name"));
+    card.appendChild(el("div", { class:"two" }, [
+      miniField("Phone", "phone", "tel", "+1 555 000 0000"),
+      miniField("Email", "email", "email", "name@email.com"),
+    ]));
+    card.appendChild(miniField("Attire / Dress Code", "attire", "text", "e.g. Dusty rose, style #A42"));
+    card.appendChild(miniField("Size / Measurements", "size", "text", "e.g. Size 10, 34-26-36"));
+
+    grid.appendChild(card);
+  }
+}
+
+$("#addParty").addEventListener("click", () => {
+  const name   = $("#partyName").value.trim();
+  const role   = $("#partyRole").value || PARTY_ROLES[0];
+  const phone  = $("#partyPhone").value.trim();
+  const email  = $("#partyEmail").value.trim();
+  const attire = $("#partyAttire").value.trim();
+  const size   = $("#partySize").value.trim();
+  if (!name) { $("#partyName").focus(); return; }
+  state.party.push({ id: uid(), name, role, phone, email, attire, size });
+  ["partyName","partyPhone","partyEmail","partyAttire","partySize"].forEach(id => { const e = $("#"+id); if (e) e.value = ""; });
+  scheduleSave();
+});
+["partyName","partyPhone","partyEmail","partyAttire","partySize"].forEach(id => {
+  const e = $("#"+id);
+  if (e) e.addEventListener("keydown", ev => { if (ev.key === "Enter") $("#addParty").click(); });
+});
+
+/* ==================================================
+   MUSIC
+   ================================================== */
+function populateMomentSelect(sel, current="") {
+  sel.innerHTML = "";
+  for (const m of MUSIC_MOMENTS) {
+    const o = el("option", { value: m }, m);
+    if (m === current) o.selected = true;
+    sel.appendChild(o);
+  }
+}
+function renderMusic() {
+  // Keep the top-of-page add form's Moment dropdown populated
+  const addSel = $("#musicMoment");
+  if (addSel && !addSel.options.length) populateMomentSelect(addSel, MUSIC_MOMENTS[2]); // default: Ceremony Processional
+
+  const tbody = $("#musicTable tbody");
+  tbody.innerHTML = "";
+
+  // Sort by the canonical moment order for a nice timeline
+  const order = new Map(MUSIC_MOMENTS.map((m,i)=>[m,i]));
+  const list = state.music.slice().sort((a,b) =>
+    (order.get(a.moment) ?? 999) - (order.get(b.moment) ?? 999)
+  );
+
+  for (const row of list) {
+    const tr = el("tr");
+    const momentOpts = MUSIC_MOMENTS.map(m => ({ value:m, label:m }));
+    tr.append(
+      inputCell({ value:row.moment||"", options:momentOpts, onInput:v=>{row.moment=v; scheduleSave();} }),
+      inputCell({ value:row.title||"",  onInput:v=>{row.title=v; scheduleSave();}, placeholder:"Song title" }),
+      inputCell({ value:row.artist||"", onInput:v=>{row.artist=v; scheduleSave();}, placeholder:"Artist" }),
+      inputCell({ value:row.notes||"",  onInput:v=>{row.notes=v; scheduleSave();}, placeholder:"Notes / version" }),
+      el("td", {}, [
+        el("div", { class:"row-actions" }, [
+          el("button", { class:"btn btn-sm", onClick:()=>{ state.music = state.music.filter(x=>x!==row); scheduleSave(); }}, "Delete")
+        ])
+      ])
+    );
+    tbody.appendChild(tr);
+  }
+
+  if (!state.music.length) {
+    tbody.appendChild(el("tr", {}, [
+      el("td", { colspan:"5", style:"padding:16px;color:var(--ink-3);" }, "No songs yet. Pick a moment and add your first track above.")
+    ]));
+  }
+}
+
+$("#addMusic").addEventListener("click", () => {
+  const moment = $("#musicMoment").value || MUSIC_MOMENTS[2];
+  const title  = $("#musicTitle").value.trim();
+  const artist = $("#musicArtist").value.trim();
+  const notes  = $("#musicNotes").value.trim();
+  if (!title && !artist) {
+    $("#musicTitle").focus();
+    return;
+  }
+  state.music.push({ id: uid(), moment, title, artist, notes });
+  $("#musicTitle").value = "";
+  $("#musicArtist").value = "";
+  $("#musicNotes").value  = "";
+  scheduleSave();
+});
+// Allow Enter key to submit from any add-music input
+["musicTitle","musicArtist","musicNotes"].forEach(id => {
+  const el_ = $("#"+id);
+  if (el_) el_.addEventListener("keydown", e => { if (e.key === "Enter") $("#addMusic").click(); });
+});
+
+/* ==================================================
+   CATEGORIES
+   ================================================== */
+function renderCategories() {
+  const tbody = $("#categoryTable tbody");
+  tbody.innerHTML = "";
+  for (const c of state.categories) {
+    const usedCount = state.planner.filter(p => p.type === c.name).length;
+    const tr = el("tr");
+
+    // Color cell with dot and input
+    const dot = el("span", { class:"dot", style:`background:${c.color};` });
+    const colorInput = el("input", { type:"text", value:c.color });
+    colorInput.addEventListener("input", e => {
+      c.color = e.target.value;
+      dot.style.background = c.color;
+      scheduleSave();
+    });
+    const colorWrap = el("div", { class:"color-cell" }, [dot, colorInput]);
+    tr.appendChild(el("td", { class:"cell" }, [colorWrap]));
+
+    tr.append(
+      inputCell({ value:c.name||"", onInput:v=>{ const old = c.name; c.name = v; /* propagate rename to planner */ state.planner.forEach(p=>{ if (p.type === old) p.type = v; }); scheduleSave(); } }),
+      el("td", { class:"cell", style:"padding:10px 12px;color:var(--ink-2);" }, String(usedCount)),
+      el("td", {}, [
+        el("div", { class:"row-actions" }, [
+          el("button", { class:"btn btn-sm", onClick:()=>{ state.categories = state.categories.filter(x=>x!==c); scheduleSave(); }}, "Delete")
+        ])
+      ])
+    );
+    tbody.appendChild(tr);
+  }
+}
+$("#addCategory").addEventListener("click", () => {
+  const palette = ["#8fa785","#c88c94","#a699cb","#c1a06a","#8bb2c7","#7FC4A4","#E8B04B","#D38AB8"];
+  const color = palette[state.categories.length % palette.length];
+  state.categories.push({ id: uid(), color, name:"New Category" });
+  scheduleSave();
+});
+
+/* ==================================================
+   DATA TOOLS
+   ================================================== */
+$("#btnExport").addEventListener("click", () => {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href:url, download:`wedding-planner-${new Date().toISOString().slice(0,10)}.json` });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=> URL.revokeObjectURL(url), 1000);
+});
+$("#btnImport").addEventListener("click", () => $("#fileImport").click());
+$("#fileImport").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (!confirm("Replace your current planner with the imported file? Your current data will be moved to backup.")) { e.target.value = ""; return; }
+    // Move current to backup
+    localStorage.setItem(BACKUP_KEY, JSON.stringify(state));
+    state = mergeState(defaultState(), parsed);
+    state.meta.loadedFrom = "import";
+    scheduleSave();
+    bindHeader();
+    alert("Import successful.");
+  } catch(err){
+    alert("Could not read JSON file: " + err.message);
+  }
+  e.target.value = "";
+});
+$("#btnReset").addEventListener("click", () => {
+  if (!confirm("This clears all locally saved data. Continue?")) return;
+  // Preserve a backup first
+  try { localStorage.setItem(BACKUP_KEY, JSON.stringify(state)); } catch {}
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  bindHeader();
+  scheduleSave();
+});
+
+/* ==================================================
+   MASTER RENDER
+   ================================================== */
+function render() {
+  renderDashboard();
+  renderPlanner();
+  renderGuests();
+  renderSeating();
+  renderParty();
+  renderGifts();
+  renderTodos();
+  renderVenues();
+  renderSchedule();
+  renderMusic();
+  renderCategories();
+}
+
+/* ---------- Boot ---------- */
+bindHeader();
+render();
+// Countdown ticker
+setInterval(updateBrandSub, 60_000);
+</script>
+</body>
+</html>
